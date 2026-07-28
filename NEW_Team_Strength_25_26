@@ -1,0 +1,62 @@
+import os
+os.chdir('C:/Users/kcsch/Coding/Aleague_files')
+
+import pandas as pd
+df = pd.read_csv('A-League_2025_26.csv')
+print(df.head())
+
+#The club is the title of the column, so we can filter the dataframe
+Newcastle_team = df[df['Club'] == 'Newcastle jets']
+print(Newcastle_team)
+
+#Getting the averages
+Newcastle_avg = Newcastle_team.mean(numeric_only=True)
+print(Newcastle_avg)
+
+#Making the metrics list for the radar chart
+metrics = ['xG', 'xGA', 'PV', 'PPDA', 'Defensive actions']
+print(metrics)
+
+#Creating the scores list for the radar chart
+scores = []
+for metric in metrics:
+    percentile = df[metric].rank(pct=True)
+    score = percentile[df["Club"] == 'Newcastle jets'].mean()
+    scores.append(round(score * 10, 2))
+print(scores)
+
+#Create radar chart
+import matplotlib.pyplot as plt
+import numpy as np
+
+categories = ["Attack", "Defense", "Possession", "Pressing", "Defensive scramble"]
+values = scores
+
+#Number of variables
+N = len(categories)
+
+angles = np.linspace(0, 2 * np.pi, N, endpoint=False)
+angles = np.concatenate((angles, [angles[0]]))
+values = values + [values[0]]
+
+fig, ax = plt.subplots(figsize=(6, 6), subplot_kw=dict(polar=True), facecolor='#295686')
+
+#labels
+ax.set_xticks(angles[:-1])
+ax.set_xticklabels(categories, color='white', fontsize=12)
+ax.set_facecolor('#1e3f66') #Inner radar colour
+
+#Plot
+ax.plot(angles, values, color="#fe424d", linewidth=2)
+ax.fill(angles, values, color="#fe424d", alpha=0.25)
+
+ax.set_ylim(0, 10)
+
+#Grid styling
+ax.grid(color="#fe424d", linestyle='--', linewidth=0.5)
+ax.tick_params(colors="white")
+
+#Title
+plt.title('Newcastle Jets Team Profile - Visualised', size=15, color='white')
+
+plt.show()
